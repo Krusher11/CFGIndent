@@ -13,18 +13,18 @@ import tempfile
 
 
 ASSETS = {
-    "tab:deepjson-depth": "dataset_depth_sample",
-    "tab:conjecture_4_constraint_cost": "grammar_awareness_constraint_cost",
-    "tab:conjecture_3_constraint_cost": "two_pass_constraint_cost",
-    "tab:s2json_similarity_summary": "cross_framework_output_similarity",
-    "tab:s2variantscores_table1": "two_pass_instruction_variants",
-    "tab:appendix_1": "per_model_significance_statistics",
-    "tab:appendix_10": "group_level_significance_statistics",
-    "tab:appendix_2": "schema_depth_significance_statistics",
-    "tab:appendix_4": "cognitive_tax_page_trend_statistics",
-    "tab:conjecture_3_group_significance": "entropy_significance_statistics",
-    "fig:prompt_example": "selected_prompt_example",
-    "fig:prompt_study": "prompt_ablation_study",
+    "tab:deepjson-depth": ("dataset_depth_sample", "Dataset depth sample"),
+    "tab:conjecture_4_constraint_cost": ("grammar_awareness_constraint_cost", "Grammar awareness and constraint cost"),
+    "tab:conjecture_3_constraint_cost": ("two_pass_constraint_cost", "Two-pass constraint cost"),
+    "tab:s2json_similarity_summary": ("cross_framework_output_similarity", "Cross-framework output similarity"),
+    "tab:s2variantscores_table1": ("two_pass_instruction_variants", "Two-pass instruction variants"),
+    "tab:appendix_1": ("per_model_significance_statistics", "Per-model significance statistics"),
+    "tab:appendix_10": ("group_level_significance_statistics", "Group-level significance statistics"),
+    "tab:appendix_2": ("schema_depth_significance_statistics", "Schema-depth significance statistics"),
+    "tab:appendix_4": ("cognitive_tax_page_trend_statistics", "Cognitive-tax trend statistics"),
+    "tab:conjecture_3_group_significance": ("entropy_significance_statistics", "Entropy significance statistics"),
+    "fig:prompt_example": ("selected_prompt_example", "Selected prompt example"),
+    "fig:prompt_study": ("prompt_ablation_study", "Prompt ablation study"),
 }
 
 
@@ -59,7 +59,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "paper", type=Path,
-        help="Directory containing sn-article.tex, its current .aux, and sn-jnl.cls",
+        help="Directory containing sn-article.tex, sn-jnl.cls and Pictures",
     )
     parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent)
     args = parser.parse_args()
@@ -68,50 +68,58 @@ def main():
     for tool in ("pdflatex", "pdfinfo", "pdftotext"):
         if not shutil.which(tool):
             parser.error(f"Required executable is missing: {tool}")
-    for filename in ("sn-article.tex", "sn-article.aux", "sn-jnl.cls"):
+    for filename in ("sn-article.tex", "sn-jnl.cls"):
         if not (source / filename).is_file():
             parser.error(f"Missing source file: {source / filename}")
     output.mkdir(parents=True, exist_ok=True)
     tex = (source / "sn-article.tex").read_text()
-    aux = (source / "sn-article.aux").read_text()
     preamble = tex.split(r"\begin{document}", 1)[0]
     appendices = uncomment(tex.split(r"\begin{appendices}", 1)[1].split(
         r"\end{appendices}", 1)[0])
     assets = list(extract_assets(appendices))
     if {label for label, _, _ in assets} != set(ASSETS):
         raise ValueError("The appendix asset list changed; update ASSETS before exporting")
-    references = dict((m[1], (m[2], m[3])) for m in re.finditer(
-        r"\\newlabel\{([^}]+)\}\{\{([^}]+)\}\{([^}]+)\}", aux))
+    manifest_path = output / "manifest.json"
+    previous_assets = json.loads(manifest_path.read_text())["assets"] if manifest_path.exists() else []
     records = []
-    dependencies = {"sn-article.tex", "sn-article.aux", "sn-jnl.cls"}
+    dependencies = {"sn-article.tex", "sn-jnl.cls"}
     with tempfile.TemporaryDirectory(prefix="cfgindent-appendices-") as temporary:
         work = Path(temporary)
-        (work / "paper-references.aux").write_text("\\relax\n" + "\n".join(
-            rf"\newlabel{{{label}}}{{{{{number}}}{{{page}}}{{}}{{}}{{}}}}"
-            for label, (number, page) in references.items()
-        ) + "\n")
         # Keep source-relative image paths and document-class lookup intact.
         (work / "Pictures").symlink_to(source / "Pictures", target_is_directory=True)
         environment = os.environ.copy()
         environment["TEXINPUTS"] = str(source) + os.pathsep + environment.get("TEXINPUTS", "")
         for label, kind, block in assets:
-            number, paper_page = references[label]
             counter = "figure" if kind == "figure" else "table"
-            prefix, index = re.fullmatch(r"([A-Z]+)(\d+)", number).groups()
-            stem = f"{counter}_{number}_{ASSETS[label]}"
+            slug, title = ASSETS[label]
+            stem = f"{counter}_{slug}"
             block = re.sub(
                 r"\\begin\{(table|figure)\}(?:\[[^\]]*\])?",
                 lambda m: "\\begin{" + m[1] + "}[!ht]", block,
             )
+            # Standalone readers identify assets by their descriptive titles.
+            block = block.replace(
+                r"Section~\ref{subsec:metrics} and Appendix~\ref{app:constraint_cost}",
+                "the paper's metrics and constraint cost decomposition sections",
+            ).replace(
+                r"Table~\ref{tab:appendix_10}",
+                r"\emph{Group-level significance statistics}",
+            )
+            block = re.sub(
+                r"Table \\ref\*\{[^}]+\} continued",
+                lambda _: title + " (continued)", block,
+            )
+            if re.search(r"\\ref\*?\{", block):
+                raise ValueError(f"Unresolved manuscript cross-reference in {label}")
             for graphic in re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", block):
                 dependencies.add(graphic)
             setup = (
-                "\n\\usepackage{xr}\n\\externaldocument{paper-references}\n"
+                "\n\\captionsetup{labelformat=empty}\n"
                 "\\renewcommand{\\edit}[1]{#1}\n"
                 "\\renewcommand{\\tempedits}[1]{#1}\n"
                 "\\providecommand{\\sigmark}{\\textsuperscript{*}}\n"
                 "\\providecommand{\\dagmark}{\\textsuperscript{\\textdagger}}\n"
-                "\\hypersetup{draft,pdftitle={" + counter.title() + " " + number + "}}\n"
+                "\\hypersetup{draft,pdftitle={" + title + "}}\n"
                 "\\begin{document}\n"
                 "\\makeatletter\n"
                 "\\def\\ps@plain{\\let\\@oddhead\\@empty\\let\\@evenhead\\@empty"
@@ -119,11 +127,10 @@ def main():
                 "\\makeatother\n"
                 "\\pagestyle{plain}\n"
                 "\\makeatletter\\setlength{\\@fptop}{0pt}\\makeatother\n"
-                f"\\renewcommand{{\\the{counter}}}{{{prefix}\\arabic{{{counter}}}}}\n"
-                f"\\setcounter{{{counter}}}{{{int(index) - 1}}}\n"
+                "\\section*{" + title + "}\n"
             )
             (work / f"{stem}.tex").write_text(preamble + setup + block + "\n\\end{document}\n")
-            # Longtable column widths and continuation references need repeat passes.
+            # Longtable column widths need repeat passes.
             for _ in range(3):
                 result = subprocess.run(
                     ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", f"{stem}.tex"],
@@ -142,23 +149,32 @@ def main():
             info = subprocess.check_output(["pdfinfo", str(pdf)], text=True)
             pages = int(re.search(r"^Pages:\s+(\d+)", info, re.M)[1])
             text = subprocess.check_output(["pdftotext", "-layout", str(pdf), "-"], text=True)
-            caption_name = r"(?:Fig\.|Figure)" if counter == "figure" else "Table"
-            if not re.search(rf"{caption_name}\s+{number}\b", text):
-                raise RuntimeError(f"Missing caption number in {stem}")
+            if title not in " ".join(text.split()):
+                raise RuntimeError(f"Missing descriptive title in {stem}")
+            if re.search(r"\b(?:Table|Fig\.|Figure|Appendix)\s+[A-Z]\d*\b", text):
+                raise RuntimeError(f"Manuscript numbering remains in {stem}")
             shutil.copy2(pdf, output / pdf.name)
             records.append({
-                "file": pdf.name, "kind": counter, "number": number, "label": label,
-                "pages": pages, "paper_start_page": int(paper_page),
+                "file": pdf.name, "kind": counter, "title": title, "label": label,
+                "pages": pages,
                 "sha256": digest(output / pdf.name),
             })
             print(f"Exported {pdf.name} ({pages} page{'s' if pages != 1 else ''})", flush=True)
-    (output / "manifest.json").write_text(json.dumps({
+    manifest_path.write_text(json.dumps({
         "source": "schema-constraints-article/sn-article.tex",
         "paper_title": "Do format constraints hurt small LLMs? An empirical evaluation of constrained decoding on realistic nested extraction.",
         "source_sha256": {name: digest(source / name) for name in sorted(dependencies)},
-        "presentation": "One PDF per appendix table or figure. Original captions, values and numbering; revision colours removed; pagination restarts per PDF.",
+        "presentation": "One PDF per table or figure, identified by descriptive title. Manuscript numbering and revision colours removed; numerical values and significance markers retained; pagination restarts per PDF.",
         "assets": records,
     }, indent=2) + "\n")
+    # Remove only superseded PDFs recorded in this folder's previous manifest.
+    current_files = {asset["file"] for asset in records}
+    for asset in previous_assets:
+        name = asset["file"]
+        if asset["label"] in ASSETS and name not in current_files:
+            if Path(name).name != name or not name.endswith(".pdf"):
+                raise ValueError(f"Invalid previous PDF filename: {name}")
+            (output / name).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

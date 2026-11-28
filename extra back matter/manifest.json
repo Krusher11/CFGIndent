@@ -4,119 +4,106 @@
   "source_sha256": {
     "Pictures/prompt_ablation_dotplot_styled.png": "dae1c01df21ed5474a164b61886d201642df1b59f08b449dee92d6f09371b6b0",
     "Pictures/prompt_example_600dpi.png": "ccceda7b3be09b9bf7d34422c958c48361f71ace25fe9bfa2937a7ed32ed0403",
-    "sn-article.aux": "f815e3d5261698f16e9b54e985b6f1d830aea6fe7a89aa12625fbf6e585b0f9e",
     "sn-article.tex": "0d9da147be65df16e7bba1f59f5acd0941eff53064e6f42b2c2b8ba2e116f747",
     "sn-jnl.cls": "afdd709e43a76c1452c8696429d428b1c35a9339de050c7ca8a9b6f32c180556"
   },
-  "presentation": "One PDF per appendix table or figure. Original captions, values and numbering; revision colours removed; pagination restarts per PDF.",
+  "presentation": "One PDF per table or figure, identified by descriptive title. Manuscript numbering and revision colours removed; numerical values and significance markers retained; pagination restarts per PDF.",
   "assets": [
     {
-      "file": "table_A1_dataset_depth_sample.pdf",
+      "file": "table_dataset_depth_sample.pdf",
       "kind": "table",
-      "number": "A1",
+      "title": "Dataset depth sample",
       "label": "tab:deepjson-depth",
       "pages": 1,
-      "paper_start_page": 30,
-      "sha256": "0c1c85af7102c578d33fd37d1beb07d163f70c3110378fe5d035f0ad2fee02f5"
+      "sha256": "0103ec9d4cfd251966ce40969f522fb48cf36644a032f6cdc901c5113e3dfd49"
     },
     {
-      "file": "figure_A1_selected_prompt_example.pdf",
+      "file": "figure_selected_prompt_example.pdf",
       "kind": "figure",
-      "number": "A1",
+      "title": "Selected prompt example",
       "label": "fig:prompt_example",
       "pages": 1,
-      "paper_start_page": 30,
-      "sha256": "0049ea83fe504fc0b3f2ccfc3e015c9f4242265b1f5669e1930493faaefe7e48"
+      "sha256": "5e694a2cec23b03d01fb50c6e0d63eb8b2a380d1bfdf952d7ffff1b0a13eaae0"
     },
     {
-      "file": "figure_A2_prompt_ablation_study.pdf",
+      "file": "figure_prompt_ablation_study.pdf",
       "kind": "figure",
-      "number": "A2",
+      "title": "Prompt ablation study",
       "label": "fig:prompt_study",
       "pages": 1,
-      "paper_start_page": 31,
-      "sha256": "b3f4396ffa54880f3b6fbf6cbcc3a22399b219bce71cc6ff7f6b413b1a9faf96"
+      "sha256": "9fbc873a2110fe6af06d317e7ea96fe215e7ad8d4528fc2682d143cdf1b46e37"
     },
     {
-      "file": "table_A2_grammar_awareness_constraint_cost.pdf",
+      "file": "table_grammar_awareness_constraint_cost.pdf",
       "kind": "table",
-      "number": "A2",
+      "title": "Grammar awareness and constraint cost",
       "label": "tab:conjecture_4_constraint_cost",
       "pages": 1,
-      "paper_start_page": 32,
-      "sha256": "91a3aaf7fbb8674574edfb7628eb5598416241bc33b2820c26f801fce77ef3b7"
+      "sha256": "3e4c8a041148ff55164c06889381b7e444c4fbcf6ba122d1105b03223e2fc06d"
     },
     {
-      "file": "table_A3_two_pass_constraint_cost.pdf",
+      "file": "table_two_pass_constraint_cost.pdf",
       "kind": "table",
-      "number": "A3",
+      "title": "Two-pass constraint cost",
       "label": "tab:conjecture_3_constraint_cost",
       "pages": 1,
-      "paper_start_page": 33,
-      "sha256": "c94ae7c5cef24bafcc4e3f60b105d0d23604f264e001f5677382b68e07d70422"
+      "sha256": "9d429b85846240000af0256b881901b3dd07b1261716fc62778483fe141f9b1b"
     },
     {
-      "file": "table_A4_cross_framework_output_similarity.pdf",
+      "file": "table_cross_framework_output_similarity.pdf",
       "kind": "table",
-      "number": "A4",
+      "title": "Cross-framework output similarity",
       "label": "tab:s2json_similarity_summary",
       "pages": 1,
-      "paper_start_page": 33,
-      "sha256": "d3ef00003675e63b62daa5dc81416afc062e7bca053f2c6e3423d871b2a213dd"
+      "sha256": "66a2db9f45680e0dbb2f7afcc1911ce1325e85df19da2ddda857c6515f275018"
     },
     {
-      "file": "table_A5_two_pass_instruction_variants.pdf",
+      "file": "table_two_pass_instruction_variants.pdf",
       "kind": "table",
-      "number": "A5",
+      "title": "Two-pass instruction variants",
       "label": "tab:s2variantscores_table1",
       "pages": 1,
-      "paper_start_page": 34,
-      "sha256": "fbb71ebd8a81a62b7a671d0ecf142accf161a5ba480e1e209e0a2221cdce0eb5"
+      "sha256": "17df19ac6032ee443952d651f89b6652ddd65f77f117e573610065f35f049547"
     },
     {
-      "file": "table_C6_per_model_significance_statistics.pdf",
+      "file": "table_per_model_significance_statistics.pdf",
       "kind": "table",
-      "number": "C6",
+      "title": "Per-model significance statistics",
       "label": "tab:appendix_1",
       "pages": 12,
-      "paper_start_page": 37,
-      "sha256": "32b9f14c52951241972ea4a33e6057d0e12e84c79d6cecb4c48c886ba0c539d0"
+      "sha256": "c1a58536c68923bd7c117f2cc69719637affce7cd55925f68fcb379aa125a63d"
     },
     {
-      "file": "table_C7_group_level_significance_statistics.pdf",
+      "file": "table_group_level_significance_statistics.pdf",
       "kind": "table",
-      "number": "C7",
+      "title": "Group-level significance statistics",
       "label": "tab:appendix_10",
-      "pages": 2,
-      "paper_start_page": 49,
-      "sha256": "f565eeb8a5c86db01b5aa0c81941129bec04b5befddb9d1c74cf3b5644f06b00"
+      "pages": 3,
+      "sha256": "ece4ca7c5c5789322eef768bbe887ea372e33c2e69d01ff035215e55247daa86"
     },
     {
-      "file": "table_C8_schema_depth_significance_statistics.pdf",
+      "file": "table_schema_depth_significance_statistics.pdf",
       "kind": "table",
-      "number": "C8",
+      "title": "Schema-depth significance statistics",
       "label": "tab:appendix_2",
       "pages": 1,
-      "paper_start_page": 51,
-      "sha256": "337d64e84fc0ac7bcd6dfa88e9c25124b26c2c93c5549b6a189c0b88386f9aaf"
+      "sha256": "680db3d19a2d88dc59d6563e866d0bef88f890bac25baf95885556d57981e9a3"
     },
     {
-      "file": "table_C9_cognitive_tax_page_trend_statistics.pdf",
+      "file": "table_cognitive_tax_page_trend_statistics.pdf",
       "kind": "table",
-      "number": "C9",
+      "title": "Cognitive-tax trend statistics",
       "label": "tab:appendix_4",
       "pages": 1,
-      "paper_start_page": 51,
-      "sha256": "33393aff13b4dab9cb444b8673981f040b3b91f15b5c6110d347404581f161fe"
+      "sha256": "4ce95bf292480784865aa4fa0b54e36796d768faec2d5740a41a517121dcdd0f"
     },
     {
-      "file": "table_C10_entropy_significance_statistics.pdf",
+      "file": "table_entropy_significance_statistics.pdf",
       "kind": "table",
-      "number": "C10",
+      "title": "Entropy significance statistics",
       "label": "tab:conjecture_3_group_significance",
       "pages": 1,
-      "paper_start_page": 52,
-      "sha256": "02e76802106fc60dc4153cfef7c47d67ff9c0f0c5c08b15fc7c2c49e2fcf75c1"
+      "sha256": "eee64e6b44b912042766d47af0ab4afcddb099288f1e5bdc697deb8e4a839121"
     }
   ]
 }
