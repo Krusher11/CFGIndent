@@ -8,15 +8,6 @@ Each PDF has a descriptive title without the paper's appendix lettering or table
 
 Experimental prompts are available as a [PDF](experimental_prompts.pdf), [Markdown](experimental_prompts.md) and [LaTeX source](experimental_prompts.tex).
 
-To rebuild the prompts PDF, run from the repository root:
-
-```bash
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory="extra back matter" "extra back matter/experimental_prompts.tex"
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory="extra back matter" "extra back matter/experimental_prompts.tex"
-```
-
-The table and figure exporter and its manifest below cover the table and figure PDFs only.
-
 ## Supplementary tables
 
 | PDF | Contents |
@@ -43,17 +34,3 @@ The table and figure exporter and its manifest below cover the table and figure 
 | --- | --- |
 | [Selected prompt example](figure_selected_prompt_example.pdf) | Selected prompt variant compared with the initial prompt |
 | [Prompt ablation study](figure_prompt_ablation_study.pdf) | Valid-JSON and SLFS changes across prompt variants |
-
-## Reproducing the PDFs
-
-[export_appendices.py](export_appendices.py) extracts the rendered appendix tables and figures directly from `sn-article.tex` and compiles each separately with the paper's document class. It requires Python 3, pdfLaTeX with the paper's LaTeX packages, and Poppler's `pdfinfo` and `pdftotext` utilities. Python uses only its standard library.
-
-From the CFGIndent repository root, with the paper in the neighbouring `schema-constraints-article` directory, run:
-
-```bash
-python3 "extra back matter/export_appendices.py" ../schema-constraints-article
-```
-
-The source directory must contain `sn-article.tex`, `sn-jnl.cls`, and the `Pictures` directory. The paper source is maintained separately from this repository.
-
-[manifest.json](manifest.json) records each PDF's descriptive title, source label, page count and SHA-256 checksum, together with checksums of the source files used for this export. The exporter checks compilation, descriptive titles, removal of manuscript numbering and page-height overflow.
