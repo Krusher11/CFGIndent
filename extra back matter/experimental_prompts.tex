@@ -1,0 +1,184 @@
+% Recovered from schema-constraints-article commit 96d170e4731ea80baf8f6b33900e6d400ac62a92
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Experimental prompts},pdfauthor={CFGIndent}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\newtcblisting[auto counter]{promptbox}[2][]{
+  colback=gray!5, colframe=gray!60!black, boxrule=0.5pt, arc=3pt,
+  listing only, title={Prompt \thetcbcounter: #2},
+  fonttitle=\bfseries,
+  listing options={basicstyle=\ttfamily\footnotesize,breaklines=true,
+    breakatwhitespace=true,breakindent=0pt,showstringspaces=false,tabsize=2,
+    columns=fullflexible,keepspaces=true,upquote=true}
+}
+\begin{document}
+\section*{Experimental prompts}
+These ten prompt templates reproduce the Experimental Prompts appendix from \href{https://github.com/Krusher11/schema-constraints-article/blob/96d170e4731ea80baf8f6b33900e6d400ac62a92/sn-article.tex}{article commit \texttt{96d170e}}, the last commit in which that appendix was active. The prompt wording, role labels, placeholders and literal \texttt{\textbackslash n} markers are preserved. Only listing layout and trailing whitespace have been normalised.
+
+The placeholders \texttt{\{schema\}}, \texttt{\{text\}}, \texttt{\{description\}} and \texttt{\{pass1\_text\}} denote the JSON schema, source text, natural-language description and first-pass response, respectively. The shared S2 pass-2 listing summarises the system-message variants with slash-separated alternatives. The separate pass-1 listings retain their original wording, including differences in the NOJSON variant.
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:s1_pass1_top3combined]{S1, R0, A0, R1 Pass 1 --- Extraction (top3\_combined)}
+[System:]\n
+You are a data extraction assistant. Return the extracted information as a valid JSON object that conforms exactly to the provided schema. Your entire response should be the JSON object.\n
+\n
+[User:]\n
+JSON Schema:\n
+{schema}\n
+Source Text:\n
+{text}\n
+Please execute extraction now:\n
+\n
+[Assistant:]
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:s2_pass1_schema_prose]{S2 Pass 1 --- Schema-aware prose extraction}
+[System:]\n
+You are a data extraction assistant. You will be given a JSON schema and a context. Extract only the information relevant to the schema. Extract and report all the relevant details.\n
+\n
+[User:]\n
+JSON Schema:\n
+{schema}\n
+Source Text:\n
+{text}\n
+\n
+[Assistant:]
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:pass1_extract_json]{S2\textsubscript{JSON} Pass 1 --- Explicitly extract as JSON}
+[System:]\n
+You are a data extraction assistant. You will be given a JSON schema and a context. Extract only the information relevant to the schema. Extract and report all the relevant details. Please extract the information as a JSON object.\n
+\n
+[User:]\n
+JSON Schema:\n
+{schema}\n
+Source Text:\n
+{text}\n
+\n
+[Assistant:]\n
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:pass1_extract_nojson]{S2\textsubscript{NOJSON} Pass 1 --- Explicitly don't extract as JSON}
+[System:]\n
+You are a data extraction assistant. You will be given a JSON schema and a context relevant to the schema. Extract and report all the relevant details. Do not extract the information as a JSON object.\n
+\n
+[User:]\n
+JSON Schema:\n
+{schema}\n
+Source Text:\n
+{text}\n
+\n
+[Assistant:]\n
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:pass2_format_s2]{S2, S2\textsubscript{JSON}, S2\textsubscript{NOJSON} Pass 2 --- Format as JSON}
+[System:]\n
+You are a data extraction assistant. You will be given a JSON schema and a context. Extract only the information relevant to the schema. Extract and report all the relevant details./ 
+[Please extract the information as a JSON object.] / 
+[Do not extract the information as a JSON object.]
+\n
+\n
+[User:]\n
+JSON Schema:\n
+{schema}\n
+Source Text:\n
+{text}\n
+\n
+[Assistant:]\n
+{pass1_text}\n
+\n
+[User:]\n
+Format your previous response as a JSON object from the schema provided above. Return only the JSON object.\n
+\n
+[Assistant:]
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:s3_pass1_description_prose]{S3 Pass 1 --- Description-Based Prose Extraction}
+[System:]\n
+You are a data extraction assistant. Using the description below, extract only the information it refers to, and report all the relevant details.\n
+\n
+[User:]\n
+{description}\n
+Source Text:\n
+{text}\n
+\n
+[Assistant:]
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:pass2_format_s3]{S3 Pass 2 --- Format as JSON}
+[System:]\n
+You are a data extraction assistant. Using the description below, extract only the information it refers to, and report all the relevant details.\n
+\n
+[User:]\n
+{description}\n
+Source Text:\n
+{text}\n
+\n
+[Assistant:]\n
+{pass1_text}\n
+\n
+[User:]\n
+Using the JSON schema below, format your previous response as a JSON object.\n
+{schema}\n
+Return only the JSON object.\n
+\n
+[Assistant:]
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:r2_top3combined]{R2 --- Extraction (top3\_combined, reasoning-then-JSON)}
+[System:]\n
+You are a data extraction assistant. Return the extracted information as a valid JSON object that conforms exactly to the provided schema. First write your reasoning after `Reasoning:`, then write the JSON object after `Answer:`. The JSON object must conform exactly to the provided schema.\n
+\n
+[User:]\n
+JSON Schema:\n
+{schema}\n
+Source Text:\n
+{text}\n
+Please execute extraction now:\n
+\n
+[Assistant:]
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:a1_description_only]{A1 --- Description aware extraction}
+[System:]\n
+You are a data extraction assistant. Using the description below, extract only the information it refers to, and report all the relevant details. Your entire response should be the JSON object.\n
+\n
+[User:]\n
+{description}\n
+Source Text:\n
+{text}\n
+Please execute extraction now:\n
+\n
+[Assistant:]\n
+\end{promptbox}
+
+\Needspace{8\baselineskip}
+\begin{promptbox}[prompt:a2_no_schema]{A2 --- No schema extraction}
+[System:]\n
+You are a data extraction assistant. Return the extracted information as a valid JSON object. Your entire response should be the JSON object.\n
+\n
+[User:]\n
+Source Text:\n
+{text}\n
+Please execute extraction now:\n
+\n
+[Assistant:]\n
+\end{promptbox}
+
+\end{document}

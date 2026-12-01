@@ -1,8 +1,23 @@
 # Extra back matter
 
-Extra figures and statistics for *Do format constraints hurt small LLMs? An empirical evaluation of constrained decoding on realistic nested extraction.* Each table and figure has its own PDF, exported from the paper's LaTeX source.
+Experimental prompts, extra figures and statistics for *Do format constraints hurt small LLMs? An empirical evaluation of constrained decoding on realistic nested extraction.* Each table and figure has its own PDF, exported from the paper's LaTeX source.
 
 Each PDF has a descriptive title without the paper's appendix lettering or table and figure numbers. Numerical values and significance markers are retained, draft revision colours are removed, and page numbering starts at 1 in each PDF. The per-model and group-level statistics span multiple pages, with descriptive continuation headers.
+
+## Experimental prompts
+
+[Experimental prompts (PDF)](experimental_prompts.pdf) contains all ten prompt templates from the former appendix. A [Markdown copy](experimental_prompts.md) preserves the prompt text for copying, and the [LaTeX source](experimental_prompts.tex) builds the standalone PDF. The source is [article commit `96d170e`](https://github.com/Krusher11/schema-constraints-article/blob/96d170e4731ea80baf8f6b33900e6d400ac62a92/sn-article.tex), the last commit with an active prompts appendix.
+
+The templates cover the shared S1/R0/A0/R1 extraction prompt, the S2 draft variants and shared second pass, both S3 passes, R2 reasoning followed by JSON, and the A1/A2 grammar-awareness conditions. Original wording, placeholders and literal `\n` markers are retained.
+
+To rebuild the prompts PDF, run from the repository root:
+
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory="extra back matter" "extra back matter/experimental_prompts.tex"
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory="extra back matter" "extra back matter/experimental_prompts.tex"
+```
+
+The prompts source uses the standard `article` class, Geometry, T1 font encoding, Latin Modern, Xcolor, Listings, Tcolorbox, Needspace and Hyperref. The table and figure exporter and its manifest below cover the table and figure PDFs only.
 
 ## Supplementary tables
 
